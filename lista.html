@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lista zapisanych · Spotkania RM</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#f3f6f5;color:#1d2b28;font-size:15px}
+.bar{background:#135D54;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bar small{opacity:.8}
+.w{max-width:1100px;margin:0 auto;padding:16px}
+.box{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+input,select,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #b9c7c3}
+button{background:#135D54;color:#fff;border:0;cursor:pointer;font-weight:600}
+button.j{background:#fff;color:#135D54;border:1px solid #135D54}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #e3eae8;vertical-align:top}
+th{font-size:13px;color:#5b6b67}
+.st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:#e3f1ec;color:#135D54}
+.st.rezerwa{background:#fff6c7;color:#6b5a00}.st.rezygnacja{background:#eee;color:#777}
+.kaf{display:flex;gap:10px;flex-wrap:wrap}.kaf div{background:#fff;border-radius:12px;padding:10px 14px;min-width:110px}.kaf b{display:block;font-size:22px;color:#135D54}
+@media(max-width:700px){.ukr{display:none}}
+</style>
+</head>
+<body>
+<div class="bar"><b>Spotkania RM · lista zapisanych</b><small id="wer"></small></div>
+<div class="w">
+  <div class="box" id="log">
+    <p>Zaloguj się tym samym kontem co w Zadaniach RM.</p>
+    <input id="em" type="email" placeholder="e-mail"> <input id="ha" type="password" placeholder="hasło"> <button id="zal">Zaloguj</button>
+    <p id="err" style="color:#b3261e"></p>
+  </div>
+  <div id="app" style="display:none">
+    <div class="kaf" id="kaf"></div>
+    <div class="box">
+      <select id="sp"></select>
+      <button class="j" id="csv">Pobierz CSV</button>
+      <button class="j" id="sms">Kopiuj numery do SMS</button>
+      <button class="j" id="wyl">Wyloguj</button>
+    </div>
+    <div class="box" style="overflow-x:auto"><table><thead><tr><th>#</th><th>Imię</th><th>Telefon</th><th>Osób</th><th>Co planuje</th><th class="ukr">Kiedy</th><th class="ukr">Mieszkanie</th><th class="ukr">Zgody</th><th class="ukr">Źródło</th><th>Status</th><th>Był?</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+const C = window.RM_CONFIG, sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
+const $ = (s) => document.querySelector(s);
+let wiersze = [];
+$('#wer').textContent = 'v1';
+const esc = (t) => String(t ?? '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+
+async function start() {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return;
+  $('#log').style.display = 'none'; $('#app').style.display = 'block';
+  const { data: sp } = await sb.from('spotkania').select('*').order('start', { ascending: false });
+  $('#sp').innerHTML = (sp || []).map((s) => `<option value="${esc(s.kod)}">${esc(s.nazwa)} · ${new Date(s.start).toLocaleDateString('pl-PL')}</option>`).join('');
+  $('#sp').value = C.spotkanie;
+  laduj();
+}
+async function laduj() {
+  const { data, error } = await sb.from('spotkania_zapisy').select('*').eq('spotkanie', $('#sp').value).order('utworzono');
+  if (error) { $('#tb').innerHTML = `<tr><td colspan="11">Brak dostępu: ${esc(error.message)}</td></tr>`; return; }
+  wiersze = data;
+  const zap = data.filter((r) => r.status === 'zapisany');
+  const os = zap.reduce((a, r) => a + r.osoby, 0);
+  $('#kaf').innerHTML = `<div><b>${os}</b>osób zapisanych</div><div><b>${data.filter((r) => r.status === 'rezerwa').length}</b>na rezerwie</div>` +
+    `<div><b>${data.filter((r) => r.zgoda_biuro).length}</b>zgód dla biura</div><div><b>${data.filter((r) => r.zgoda_ekspert).length}</b>zgód dla eksperta</div>` +
+    `<div><b>${data.filter((r) => r.obecny).length}</b>obecnych</div>`;
+  $('#tb').innerHTML = data.map((r, i) => `<tr>
+    <td>${i + 1}</td><td>${esc(r.imie)}<br><small>${esc(r.email)}</small></td><td><a href="tel:${esc(r.telefon)}">${esc(r.telefon)}</a></td><td>${r.osoby}</td>
+    <td>${esc(r.sytuacja)}</td><td class="ukr">${esc(r.kiedy)}</td><td class="ukr">${esc(r.mieszkanie)}</td>
+    <td class="ukr">${r.zgoda_biuro ? 'biuro ' : ''}${r.zgoda_ekspert ? 'ekspert' : ''}</td><td class="ukr"><small>${esc(r.zrodlo)}</small></td>
+    <td><select data-id="${r.id}" data-p="status">${['zapisany', 'rezerwa', 'rezygnacja'].map((s) => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+    <td><input type="checkbox" data-id="${r.id}" data-p="obecny" ${r.obecny ? 'checked' : ''}></td></tr>`).join('') || '<tr><td colspan="11">Jeszcze nikt się nie zapisał.</td></tr>';
+}
+$('#tb').addEventListener('change', async (e) => {
+  const el = e.target, id = el.dataset.id, p = el.dataset.p; if (!id) return;
+  const { error } = await sb.from('spotkania_zapisy').update({ [p]: p === 'obecny' ? el.checked : el.value }).eq('id', id);
+  if (error) alert('Nie zapisało się: ' + error.message); else laduj();
+});
+$('#zal').onclick = async () => {
+  const { error } = await sb.auth.signInWithPassword({ email: $('#em').value.trim().toLowerCase(), password: $('#ha').value });
+  if (error) $('#err').textContent = 'Nie udało się zalogować.'; else start();
+};
+$('#wyl').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+$('#sp').onchange = laduj;
+$('#csv').onclick = () => {
+  const k = ['imie', 'telefon', 'email', 'osoby', 'sytuacja', 'kiedy', 'mieszkanie', 'zgoda_biuro', 'zgoda_ekspert', 'status', 'obecny', 'zrodlo', 'utworzono'];
+  const csv = '﻿' + [k.join(';')].concat(wiersze.map((r) => k.map((x) => String(r[x] ?? '').replace(/;/g, ',')).join(';'))).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = $('#sp').value + '.csv'; a.click();
+};
+$('#sms').onclick = async () => {
+  const t = wiersze.filter((r) => r.status === 'zapisany').map((r) => r.telefon).join(', ');
+  await navigator.clipboard.writeText(t); alert('Skopiowano numerów: ' + t.split(', ').filter(Boolean).length);
+};
+start();
+</script>
+</body>
+</html>
