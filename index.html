@@ -70,6 +70,8 @@ a{color:var(--g)}
 .legenda{display:flex;justify-content:center;gap:16px;font-size:13px;font-weight:700;margin-top:10px;color:var(--s);flex-wrap:wrap}
 .legenda i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--k);background:#43d1b6;vertical-align:-2px;margin-right:5px}
 .legenda i.x{background:#9aa6a3}.legenda i.ty{background:var(--y)}
+.sala.pelna .sala-top .liczba{color:#fff}
+.sala.pelna .sala-top small{background:#ff6b5b;color:#fff}
 .sala .dol{display:block;text-align:center;font-weight:600;color:var(--s);font-size:13px;border-top:2px dashed #b9c7c3;padding-top:9px;margin-top:10px}
 
 section{padding:64px 0}
@@ -244,10 +246,10 @@ footer p{margin:6px 0}
       <div class="kicker">Elbląg · środa 20 stycznia 2027 · 17:00 do 19:00 · Club Weranda</div>
       <h1>Kredyt spłacasz 25 lat. <span>Daj mu jeden wieczór.</span></h1>
       <p class="lead">Spotkanie dla osób, które w tym roku chcą kupić mieszkanie, zamienić swoje na większe albo zbudować dom. Ekspert Finansowy i założyciel biura odpowiadają na Twoje pytania. Wstęp wolny, zapis obowiązkowy.</p>
-      <a class="btn" href="#zapis">Zarezerwuj miejsce</a>
+      <a class="btn" href="#zapis" data-cta>Zarezerwuj miejsce</a>
     </div>
     <div class="sala" data-sala>
-      <div class="sala-top"><div class="liczba" data-wolne>35</div><div><b>wolnych miejsc</b><span data-z>z 35 na sali</span><small data-stan>Zapis trwa minutę</small></div></div>
+      <div class="sala-top"><div class="liczba" data-wolne>35</div><div><b data-etykieta>wolnych miejsc</b><span data-z>z 35 na sali</span><small data-stan>Zapis trwa minutę</small></div></div>
       <div class="sala-3d"><div class="podloga"><div class="ekran"><span>KREDYT HIPOTECZNY</span><small>20.01 · 17:00 · Club Weranda</small></div><div data-fotele></div></div></div>
       <div class="legenda"><span><i></i>wolne</span><span><i class="x"></i>zajęte</span></div>
     </div>
@@ -373,10 +375,10 @@ footer p{margin:6px 0}
 
 <section id="zapis">
   <div class="w">
-    <h2 style="text-align:center;margin-bottom:36px">Zarezerwuj miejsce</h2>
+    <h2 style="text-align:center;margin-bottom:36px" data-tytul>Zarezerwuj miejsce</h2>
     <div class="zapis-g">
       <div class="sala" data-sala>
-        <div class="sala-top"><div class="liczba" data-wolne>35</div><div><b>wolnych miejsc</b><span data-z>z 35 na sali</span></div></div>
+        <div class="sala-top"><div class="liczba" data-wolne>35</div><div><b data-etykieta>wolnych miejsc</b><span data-z>z 35 na sali</span></div></div>
         <div class="sala-3d"><div class="podloga"><div class="ekran"><span>KREDYT HIPOTECZNY</span><small>20.01 · 17:00 · Club Weranda</small></div><div data-fotele></div></div></div>
         <div class="legenda"><span><i></i>wolne</span><span><i class="x"></i>zajęte</span><span><i class="ty"></i>Twoje</span></div>
         <span class="dol">Fotele nie są numerowane, siadasz gdzie chcesz.</span>
@@ -457,7 +459,7 @@ footer p{margin:6px 0}
     </div>
     <h2>Lepiej zadać pytania przed podpisem, <span>niż przez 25 lat zadawać je sobie.</span></h2>
     <p class="zost" data-final>Na sali zostało 35 wolnych miejsc.</p>
-    <a class="btn" href="#zapis">Zajmij swój fotel</a>
+    <a class="btn" href="#zapis" data-cta>Zajmij swój fotel</a>
   </div>
 </section>
 
@@ -469,7 +471,7 @@ footer p{margin:6px 0}
   </div>
 </footer>
 
-<a class="btn mob" href="#zapis" id="mob">Zarezerwuj miejsce</a>
+<a class="btn mob" href="#zapis" id="mob" data-cta>Zarezerwuj miejsce</a>
 <div class="zgoda-cookie" id="cookie">Używamy plików cookie Meta, żeby mierzyć, czy nasze reklamy działają. Możesz się nie zgodzić, strona zadziała tak samo.<br><button class="tak" id="ck-tak">Zgadzam się</button><button class="nie" id="ck-nie">Tylko niezbędne</button></div>
 
 <script src="config.js"></script>

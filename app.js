@@ -13,7 +13,9 @@ function slowoMiejsc(n) {
   return (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? 'miejsca' : 'miejsc';
 }
 
-let stan = { miejsca: 35, wolne: 35, otwarte: true };
+let stan = { miejsca: 35, wolne: 35, otwarte: true, rezerwa: 0 };
+
+function osob(n) { const d = n % 10, s = n % 100; return n === 1 ? 'osoba' : (d >= 2 && d <= 4 && (s < 12 || s > 14) ? 'osoby' : 'osób'); }
 
 // sala: 5 rzędów po 7 foteli (2 | 3 | 2), zajęte od przodu i od środka
 const RZEDY = 5, LITERY = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
@@ -39,19 +41,28 @@ function rysujSale(zajete, ty) {
 
 function pokazLicznik() {
   const { miejsca, wolne, otwarte } = stan;
+  const rez = Math.max(0, Number(stan.rezerwa) || 0);
   const w = Math.max(0, wolne);
+  const pelna = otwarte && w <= 0;
   let f, st;
   if (!otwarte) { f = 'Zapisy są zamknięte.'; st = 'Zapisy zamknięte'; }
-  else if (w <= 0) { f = 'Wszystkie fotele zajęte, jest lista rezerwowa.'; st = 'Komplet, lista rezerwowa'; }
-  else {
+  else if (pelna) {
+    f = rez ? `Komplet na sali. Na liście rezerwowej ${rez === 1 ? 'jest' : (osob(rez) === 'osoby' ? 'są' : 'jest')} ${rez} ${osob(rez)}.` : 'Komplet na sali. Lista rezerwowa jest otwarta.';
+    st = 'Komplet';
+  } else {
     const sl = slowoMiejsc(w);
     f = `Na sali ${sl === 'miejsca' ? 'zostały' : 'zostało'} ${w} ${w === 1 ? 'wolne miejsce' : (sl === 'miejsca' ? 'wolne miejsca' : 'wolnych miejsc')}.`;
     st = w <= 10 ? 'Ostatnie miejsca' : 'Zapis trwa minutę';
   }
-  $$('[data-wolne]').forEach((el) => { el.textContent = w; });
-  $$('[data-z]').forEach((el) => { el.textContent = `z ${miejsca} na sali`; });
+  // przy komplecie duża liczba pokazuje listę rezerwową
+  $$('[data-wolne]').forEach((el) => { el.textContent = pelna ? rez : w; });
+  $$('[data-etykieta]').forEach((el) => { el.textContent = pelna ? 'na liście rezerwowej' : 'wolnych miejsc'; });
+  $$('[data-z]').forEach((el) => { el.textContent = pelna ? `wszystkie ${miejsca} foteli zajęte` : `z ${miejsca} na sali`; });
   $$('[data-stan]').forEach((el) => { el.textContent = st; });
   $$('[data-final]').forEach((el) => { el.textContent = f; });
+  $$('[data-sala]').forEach((el) => el.classList.toggle('pelna', pelna));
+  $$('[data-cta]').forEach((el) => { if (!el.dataset.pierwotny) el.dataset.pierwotny = el.textContent; el.textContent = pelna ? 'Zapisz się na listę rezerwową' : el.dataset.pierwotny; });
+  $$('[data-tytul]').forEach((el) => { el.textContent = pelna ? 'Lista rezerwowa' : 'Zarezerwuj miejsce'; });
   const zajete = Math.min(miejsca, miejsca - w);
   rysujSale(zajete, Math.min(zajete, Number(sessionStorage.getItem('rm_ty') || 0)));
   $('#wyslij').textContent = (otwarte && w <= 0) ? 'Zapisuję się na listę rezerwową' : 'Rezerwuję miejsce';
@@ -59,7 +70,7 @@ function pokazLicznik() {
 }
 
 async function odswiez() {
-  if (PROBA) { const q = new URLSearchParams(location.search).get('wolne'); if (q !== null && !odswiez.raz) { stan.wolne = Number(q); odswiez.raz = 1; } return pokazLicznik(); }
+  if (PROBA) { const q = new URLSearchParams(location.search).get('wolne'); if (q !== null && !odswiez.raz) { stan.wolne = Number(q); stan.rezerwa = Number(new URLSearchParams(location.search).get('rezerwa') || 0); odswiez.raz = 1; } return pokazLicznik(); }
   try {
     const { data, error } = await sb.rpc('spotkanie_wolne', { p_kod: C.spotkanie });
     if (!error && data) stan = data;
@@ -95,12 +106,12 @@ function kalendarz() {
          `<a class="btn" href="${ip}" download="spotkanie-kredyt.ics">Dodaj do kalendarza w telefonie</a>`;
 }
 
-function pokazWynik(w, imie) {
+function pokazWynik(w, imie, poz) {
   const box = $('#wynik');
   const im = imie.split(' ')[0].replace(/[<>&"]/g, '');
   const teksty = {
     zapisany: `<h3>${im}, Twój fotel czeka.</h3><p>Dzień przed spotkaniem przypomnimy Ci SMS-em. Do zobaczenia 20 stycznia o 17:00 na Werandzie (wejście od 16:45).</p>${kalendarz()}`,
-    rezerwa: `<h3>${im}, jesteś na liście rezerwowej.</h3><p>Wszystkie miejsca są zajęte. Gdy ktoś zrezygnuje, zadzwonimy w kolejności zapisów.</p>`,
+    rezerwa: `<h3>${im}, ${poz ? `jesteś ${poz}. na liście rezerwowej.` : 'jesteś na liście rezerwowej.'}</h3><p>Wszystkie ${stan.miejsca} foteli są zajęte. Gdy ktoś zrezygnuje, zadzwonimy w kolejności zapisów. Jeśli chętnych będzie więcej, zrobimy drugą edycję, a osoby z listy rezerwowej zaprosimy jako pierwsze.</p>`,
     zamkniete: `<h3>Zapisy są zamknięte.</h3><p>Zostaw numer pod 668 169 986, zaprosimy Cię na kolejne spotkanie.</p>`,
   };
   box.innerHTML = teksty[w];
@@ -130,18 +141,20 @@ $('#form').addEventListener('submit', async (e) => {
   };
   try {
     let w;
-    if (PROBA) { w = stan.wolne >= dane.p_osoby ? 'zapisany' : 'rezerwa'; console.log('TRYB PRÓBNY', dane); }
+    let poz = 0;
+    if (PROBA) { w = stan.wolne >= dane.p_osoby ? 'zapisany' : 'rezerwa'; if (w === 'rezerwa') { stan.rezerwa = (stan.rezerwa || 0) + dane.p_osoby; poz = stan.rezerwa; } console.log('TRYB PRÓBNY', dane); }
     else {
       const { data, error } = await sb.rpc('spotkanie_zapisz', dane);
       if (error) throw error;
       w = data && data.wynik;
+      poz = (data && data.pozycja) || 0;
     }
     if (w === 'blad' || !w) throw new Error('blad');
     if (w === 'zapisany') {
       sessionStorage.setItem('rm_ty', String(dane.p_osoby));
       if (PROBA) stan.wolne -= dane.p_osoby;
     }
-    pokazWynik(w, imie);
+    pokazWynik(w, imie, poz);
     odswiez();
   } catch (err) {
     btn.disabled = false; pokazLicznik();
