@@ -1,5 +1,5 @@
 // Strona zapisów: licznik miejsc, zapis przez funkcję w bazie, kalendarz, piksel Meta po zgodzie.
-const WERSJA = 'v1';
+const WERSJA = 'v3';
 const OTWARTO = Date.now();
 const C = window.RM_CONFIG || {};
 const sb = (C.supabaseUrl && window.supabase) ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : null;
@@ -15,24 +15,51 @@ function slowoMiejsc(n) {
 
 let stan = { miejsca: 35, wolne: 35, otwarte: true };
 
+// sala: 5 rzędów po 7 foteli (2 | 3 | 2), zajęte od przodu i od środka
+const RZEDY = 5, LITERY = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+const KOLEJ = [3, 2, 4, 1, 5, 0, 6];
+function rysujSale(zajete, ty) {
+  $$('[data-fotele]').forEach((box) => {
+    const stan = {};
+    let n = 0;
+    for (let r = 0; r < RZEDY; r++) for (const k of KOLEJ) { stan[r * 7 + k] = n < zajete - ty ? 'x' : (n < zajete ? 'ty' : ''); n++; }
+    let h = '<div class="litery">' + LITERY.map((l, i) => (i === 2 || i === 5 ? '<span></span>' : '') + `<span>${l}</span>`).join('') + '</div>';
+    for (let r = 0; r < RZEDY; r++) {
+      h += '<div class="rzad">';
+      for (let k = 0; k < 7; k++) {
+        if (k === 2 || k === 5) h += '<span></span>';
+        const st = stan[r * 7 + k];
+        h += `<div class="fotel ${st}" style="--d:${(r * 7 + k) * 0.025}s" title="Rząd ${r + 1}, fotel ${LITERY[k]}: ${st ? 'zajęty' : 'wolny'}"><div class="sz"></div><div class="op">${st === 'x' ? '✕' : (st === 'ty' ? 'TY' : '')}</div></div>`;
+      }
+      h += '</div>';
+    }
+    box.innerHTML = h;
+  });
+}
+
 function pokazLicznik() {
   const { miejsca, wolne, otwarte } = stan;
   const w = Math.max(0, wolne);
   let f, st;
   if (!otwarte) { f = 'Zapisy są zamknięte.'; st = 'Zapisy zamknięte'; }
-  else if (w <= 0) { f = 'Miejsca się skończyły, jest lista rezerwowa.'; st = 'Komplet. Zapisz się na listę rezerwową'; }
-  else { f = `Na zapis ${w === 1 ? 'zostało' : (slowoMiejsc(w) === 'miejsca' ? 'zostały' : 'zostało')} ${w} ${slowoMiejsc(w)}.`; st = w <= 10 ? 'Ostatnie miejsca' : 'Zapis trwa minutę'; }
+  else if (w <= 0) { f = 'Wszystkie fotele zajęte, jest lista rezerwowa.'; st = 'Komplet, lista rezerwowa'; }
+  else {
+    const sl = slowoMiejsc(w);
+    f = `Na sali ${sl === 'miejsca' ? 'zostały' : 'zostało'} ${w} ${w === 1 ? 'wolne miejsce' : (sl === 'miejsca' ? 'wolne miejsca' : 'wolnych miejsc')}.`;
+    st = w <= 10 ? 'Ostatnie miejsca' : 'Zapis trwa minutę';
+  }
   $$('[data-wolne]').forEach((el) => { el.textContent = w; });
   $$('[data-z]').forEach((el) => { el.textContent = `z ${miejsca} na sali`; });
   $$('[data-stan]').forEach((el) => { el.textContent = st; });
   $$('[data-final]').forEach((el) => { el.textContent = f; });
-  $$('[data-pasek]').forEach((p) => { p.style.width = Math.round(100 * (miejsca - w) / miejsca) + '%'; });
+  const zajete = Math.min(miejsca, miejsca - w);
+  rysujSale(zajete, Math.min(zajete, Number(sessionStorage.getItem('rm_ty') || 0)));
   $('#wyslij').textContent = (otwarte && w <= 0) ? 'Zapisuję się na listę rezerwową' : 'Rezerwuję miejsce';
   if (!otwarte) { $('#form').style.display = 'none'; }
 }
 
 async function odswiez() {
-  if (PROBA) return pokazLicznik();
+  if (PROBA) { const q = new URLSearchParams(location.search).get('wolne'); if (q !== null && !odswiez.raz) { stan.wolne = Number(q); odswiez.raz = 1; } return pokazLicznik(); }
   try {
     const { data, error } = await sb.rpc('spotkanie_wolne', { p_kod: C.spotkanie });
     if (!error && data) stan = data;
@@ -72,7 +99,7 @@ function pokazWynik(w, imie) {
   const box = $('#wynik');
   const im = imie.split(' ')[0].replace(/[<>&"]/g, '');
   const teksty = {
-    zapisany: `<h3>${im}, masz miejsce.</h3><p>Dzień przed spotkaniem przypomnimy Ci SMS-em. Do zobaczenia 20 stycznia o 17:00 na Werandzie (wejście od 16:45).</p>${kalendarz()}`,
+    zapisany: `<h3>${im}, Twój fotel czeka.</h3><p>Dzień przed spotkaniem przypomnimy Ci SMS-em. Do zobaczenia 20 stycznia o 17:00 na Werandzie (wejście od 16:45).</p>${kalendarz()}`,
     rezerwa: `<h3>${im}, jesteś na liście rezerwowej.</h3><p>Wszystkie miejsca są zajęte. Gdy ktoś zrezygnuje, zadzwonimy w kolejności zapisów.</p>`,
     zamkniete: `<h3>Zapisy są zamknięte.</h3><p>Zostaw numer pod 668 169 986, zaprosimy Cię na kolejne spotkanie.</p>`,
   };
@@ -110,12 +137,25 @@ $('#form').addEventListener('submit', async (e) => {
       w = data && data.wynik;
     }
     if (w === 'blad' || !w) throw new Error('blad');
+    if (w === 'zapisany') {
+      sessionStorage.setItem('rm_ty', String(dane.p_osoby));
+      if (PROBA) stan.wolne -= dane.p_osoby;
+    }
     pokazWynik(w, imie);
     odswiez();
   } catch (err) {
     btn.disabled = false; pokazLicznik();
     blad('Nie udało się zapisać. Spróbuj jeszcze raz albo zadzwoń: 668 169 986.');
   }
+});
+
+// plan wieczoru: karty wstają, gdy sekcja wjedzie na ekran
+const plan = $('#plan');
+if (plan) new IntersectionObserver((w, o) => { if (w[0].isIntersecting) { plan.classList.remove('ukryty'); o.disconnect(); } }, { threshold: 0.25 }).observe(plan);
+// karty planu pochylają się za kursorem
+if (matchMedia('(hover:hover)').matches) $$('.krok').forEach((k) => {
+  k.addEventListener('mousemove', (e) => { const r = k.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; k.style.transform = `rotateX(${14 - y * 18}deg) rotateY(${x * 22}deg) translateZ(10px)`; });
+  k.addEventListener('mouseleave', () => { k.style.transform = ''; });
 });
 
 // przycisk na dole ekranu w telefonie chowa się przy formularzu
