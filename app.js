@@ -17,14 +17,17 @@ let stan = { miejsca: 35, wolne: 35, otwarte: true };
 
 function pokazLicznik() {
   const { miejsca, wolne, otwarte } = stan;
-  let t, f;
-  if (!otwarte) { t = 'Zapisy są zamknięte.'; f = 'Zapisy są zamknięte.'; }
-  else if (wolne <= 0) { t = 'Wszystkie miejsca zajęte. Zapisz się na listę rezerwową.'; f = 'Miejsca się skończyły, jest lista rezerwowa.'; }
-  else { t = `Zostało <b>${wolne}</b> z ${miejsca} miejsc.`; f = `Na zapis ${wolne === 1 ? 'zostało' : (slowoMiejsc(wolne) === 'miejsca' ? 'zostały' : 'zostało')} ${wolne} ${slowoMiejsc(wolne)}.`; }
-  $$('[data-licznik]').forEach((el) => { el.innerHTML = t; });
+  const w = Math.max(0, wolne);
+  let f, st;
+  if (!otwarte) { f = 'Zapisy są zamknięte.'; st = 'Zapisy zamknięte'; }
+  else if (w <= 0) { f = 'Miejsca się skończyły, jest lista rezerwowa.'; st = 'Komplet. Zapisz się na listę rezerwową'; }
+  else { f = `Na zapis ${w === 1 ? 'zostało' : (slowoMiejsc(w) === 'miejsca' ? 'zostały' : 'zostało')} ${w} ${slowoMiejsc(w)}.`; st = w <= 10 ? 'Ostatnie miejsca' : 'Zapis trwa minutę'; }
+  $$('[data-wolne]').forEach((el) => { el.textContent = w; });
+  $$('[data-z]').forEach((el) => { el.textContent = `z ${miejsca} na sali`; });
+  $$('[data-stan]').forEach((el) => { el.textContent = st; });
   $$('[data-final]').forEach((el) => { el.textContent = f; });
-  const p = $('[data-pasek]'); if (p) p.style.width = Math.round(100 * (miejsca - Math.max(0, wolne)) / miejsca) + '%';
-  $('#wyslij').textContent = (otwarte && wolne <= 0) ? 'Zapisuję się na listę rezerwową' : 'Rezerwuję miejsce';
+  $$('[data-pasek]').forEach((p) => { p.style.width = Math.round(100 * (miejsca - w) / miejsca) + '%'; });
+  $('#wyslij').textContent = (otwarte && w <= 0) ? 'Zapisuję się na listę rezerwową' : 'Rezerwuję miejsce';
   if (!otwarte) { $('#form').style.display = 'none'; }
 }
 
@@ -67,9 +70,9 @@ function kalendarz() {
 
 function pokazWynik(w, imie) {
   const box = $('#wynik');
-  const im = imie.replace(/[<>&"]/g, '');
+  const im = imie.split(' ')[0].replace(/[<>&"]/g, '');
   const teksty = {
-    zapisany: `<h3>${im}, masz miejsce.</h3><p>Dzień przed spotkaniem przypomnimy Ci SMS-em. Do zobaczenia 20 stycznia o 18:00 na Werandzie.</p>${kalendarz()}`,
+    zapisany: `<h3>${im}, masz miejsce.</h3><p>Dzień przed spotkaniem przypomnimy Ci SMS-em. Do zobaczenia 20 stycznia o 17:00 na Werandzie (wejście od 16:45).</p>${kalendarz()}`,
     rezerwa: `<h3>${im}, jesteś na liście rezerwowej.</h3><p>Wszystkie miejsca są zajęte. Gdy ktoś zrezygnuje, zadzwonimy w kolejności zapisów.</p>`,
     zamkniete: `<h3>Zapisy są zamknięte.</h3><p>Zostaw numer pod 668 169 986, zaprosimy Cię na kolejne spotkanie.</p>`,
   };
@@ -88,9 +91,9 @@ $('#form').addEventListener('submit', async (e) => {
   const imie = $('#imie').value.trim();
   const tel = $('#telefon').value.replace(/[^0-9+]/g, '');
   const email = $('#email').value.trim();
-  if (imie.length < 2) return blad('Wpisz imię.');
+  if (imie.length < 3 || !imie.includes(' ')) return blad('Wpisz imię i nazwisko.');
   if (tel.replace('+48', '').length < 9) return blad('Wpisz numer telefonu, przypomnimy Ci SMS-em o spotkaniu.');
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return blad('Sprawdź adres e-mail albo zostaw to pole puste.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return blad('Wpisz poprawny adres e-mail.');
   if (!$('#zg1').checked) return blad('Zaznacz pierwszą zgodę, bez niej nie damy rady potwierdzić zapisu.');
   const btn = $('#wyslij'); btn.disabled = true; btn.textContent = 'Zapisuję…';
   const dane = {
