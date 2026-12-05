@@ -56,6 +56,8 @@ a{color:var(--g)}
 .ekran span{display:block;font-weight:900;font-size:clamp(11px,1.3vw,14px);letter-spacing:.12em;color:var(--g)}
 .ekran small{display:block;font-weight:700;font-size:11px;color:var(--s)}
 .podloga:before{content:"";position:absolute;left:12%;right:12%;top:40px;height:120px;background:radial-gradient(60% 100% at 50% 0%,rgba(252,237,47,.28),transparent 70%);pointer-events:none}
+/* iPhone (Safari): fotele w tej samej płaszczyźnie co podłoga znikały pod nią; podniesione o 2px nad podłogę */
+.podloga>[data-fotele]{transform-style:preserve-3d;transform:translateZ(2px);position:relative}
 .litery,.rzad{display:grid;grid-template-columns:repeat(2,var(--s)) calc(var(--s)*.45) repeat(3,var(--s)) calc(var(--s)*.45) repeat(2,var(--s));gap:calc(var(--s)*.16);justify-content:center;transform-style:preserve-3d}
 .litery{color:#9FD3B8;font-size:11px;font-weight:800;text-align:center;margin-bottom:4px}
 .rzad{margin-top:calc(var(--s)*.34)}
