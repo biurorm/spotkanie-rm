@@ -650,8 +650,8 @@ addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(upd)}},
 (function(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var D=document;D.documentElement.classList.add('ruch-sek');
 var dla=D.querySelector('.dla'),gd=D.querySelector('.gdzie'),sg=gd&&gd.closest('section'),fot=gd&&gd.querySelector('.foto3d img');
-new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){(e.target===sg?gd:e.target).classList.add('gra');o.unobserve(e.target)}})},{threshold:.3}).observe(dla);
-if(sg)new IntersectionObserver(function(es,o){if(es[0].isIntersecting){gd.classList.add('gra');o.disconnect()}},{threshold:.3}).observe(sg);
+function powt(cel,el){new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=.3)cel.classList.add('gra');else if(!e.isIntersecting)cel.classList.remove('gra')})},{threshold:[0,.3]}).observe(el)}
+powt(dla,dla);if(sg)powt(gd,sg);
 /* zdjęcie Werandy oddala się, gdy sekcja przejeżdża przez ekran */
 var t=false;function zoom(){t=false;if(!fot)return;var r=fot.parentNode.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight-r.top)/(innerHeight+r.height)));fot.style.setProperty('--zoom',(1.18-.18*p).toFixed(3))}
 addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(zoom)}},{passive:true});zoom();
@@ -670,12 +670,22 @@ var grupy=['.maslo .foto3d','.maslo .w>div:last-child>p','.lista .karta','.biuro
 grupy.forEach(function(q){D.querySelectorAll(q).forEach(function(el,i){el.classList.add('rv');el.style.transitionDelay=Math.min(i,5)*.08+'s';ob.push(el)})});
 function licz(el){var to=+el.dataset.do,t0=performance.now();(function tik(){var k=Math.max(0,Math.min(1,(performance.now()-t0)/1100));el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tik)})()}
 D.querySelectorAll('.final .versus .l').forEach(function(el){el.dataset.do=el.textContent.trim();el.textContent='0'});
-function pokaz(el){if(el.classList.contains('in'))return;el.classList.add('in');io.unobserve(el);
-if(el.classList.contains('rv'))setTimeout(function(){el.classList.remove('rv','in');el.style.transitionDelay=''},1500);
+function pokaz(el){if(el.classList.contains('in'))return;el.classList.add('in');
+if(el.classList.contains('rv')){clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('rv');el.style.transitionDelay=''},1500)}
 if(el.matches('.versus'))el.querySelectorAll('.l').forEach(licz)}
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting||e.boundingClientRect.top<0)pokaz(e.target)})},{rootMargin:'0px 0px -12% 0px'});
-ob.forEach(function(el){io.observe(el)});
-var resz=ob.slice();addEventListener('scroll',function(){if(!resz.length)return;resz=resz.filter(function(el){if(el.classList.contains('in')||!el.isConnected)return false;if(el.getBoundingClientRect().top<innerHeight*.88){pokaz(el);return false}return true})},{passive:true})})();
+/* element całkiem poza ekranem wraca do stanu sprzed animacji, więc przy powrocie (także w górę) gra od nowa */
+function zeruj(el){if(!el.classList.contains('in'))return;clearTimeout(el._t);el.classList.remove('in');
+if(el._rv){el.style.transitionDelay='0s';el.classList.add('rv');void el.offsetWidth;el.style.transitionDelay=el._rv}
+if(el.matches('.versus'))el.querySelectorAll('.l').forEach(function(x){x.textContent='0'})}
+ob.forEach(function(el){if(el.classList.contains('rv'))el._rv=el.style.transitionDelay});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)pokaz(e.target)})},{rootMargin:'0px 0px -12% 0px'});
+var wyj=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)zeruj(e.target)})},{rootMargin:'40px 0px'});
+ob.forEach(function(el){io.observe(el);wyj.observe(el)});
+/* zapas przy bardzo szybkim przewijaniu */
+var t2=false;addEventListener('scroll',function(){if(t2)return;t2=true;requestAnimationFrame(function(){t2=false;ob.forEach(function(el){if(el.classList.contains('in')||!el.isConnected)return;var r=el.getBoundingClientRect();if(r.top<innerHeight*.88&&r.bottom>0)pokaz(el)})})},{passive:true});
+/* plan wieczoru: karty wstają przy każdym wejściu */
+var plan=D.getElementById('plan');if(plan){new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=.25)plan.classList.remove('ukryty');else if(!e.isIntersecting)plan.classList.add('ukryty')})},{threshold:[0,.25]}).observe(plan)}
+})();
 </script>
 <script>
 /* Żywa sylwetka: wyciszony film 6 s gra raz, gdy karta jest w połowie na ekranie; na 4,2 s pisze się podpis, film zostaje na ostatnim kadrze. */
@@ -685,7 +695,10 @@ function podpis(){box.classList.add('koniec')}
 v.addEventListener('timeupdate',function(){if(v.currentTime>4.2)podpis()});v.addEventListener('ended',podpis);
 new IntersectionObserver(function(es,o){if(es[0].isIntersecting){if(!v.getAttribute('src'))v.src=v.dataset.src;o.disconnect()}},{rootMargin:'600px 0px'}).observe(box);
 function graj(proba){var p=v.play();if(p&&p.catch)p.catch(function(e){if(proba<3&&e&&e.name==='AbortError')v.addEventListener('canplay',function(){graj(proba+1)},{once:true});else{v.poster=konP;podpis()}})}
-new IntersectionObserver(function(es,o){if(es[0].intersectionRatio>=.5){o.disconnect();if(!v.getAttribute('src'))v.src=v.dataset.src;graj(0)}},{threshold:.5}).observe(box)})();
+new IntersectionObserver(function(es){es.forEach(function(e){
+  if(e.intersectionRatio>=.5){if(!v.getAttribute('src'))v.src=v.dataset.src;if(v.paused&&!box.classList.contains('koniec')){graj(0)}}
+  else if(!e.isIntersecting){v.pause();box.classList.remove('koniec');try{v.currentTime=0}catch(x){}}
+})},{threshold:[0,.5]}).observe(box)})();
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
