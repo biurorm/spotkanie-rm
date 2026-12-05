@@ -11,12 +11,14 @@
 <meta property="og:image" content="img/weranda.webp">
 <meta name="theme-color" content="#135D54">
 <link rel="icon" href="img/ikony/admission_tickets.webp">
+<script>document.documentElement.classList.add("js")</script>
 <style>
 @font-face{font-family:M;src:url(img/montserrat.woff) format("woff");font-weight:100 900;font-display:swap}
 :root{--g:#135D54;--gd:#0F4A43;--k:#020102;--y:#FCED2F;--yd:#c9b800;--t:#1d2b28;--s:#5b6b67;--l:#eef4f2}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:M,system-ui,sans-serif;color:var(--t);font-size:17px;line-height:1.6;background:#fff;overflow-x:hidden}
+body{margin:0;font-family:M,system-ui,sans-serif;color:var(--t);font-size:17px;line-height:1.6;background:#fff;overflow-x:clip}
+html{overflow-x:clip}
 img{max-width:100%}
 .w{max-width:1100px;margin:0 auto;padding:0 22px}
 h1,h2,h3{line-height:1.15;margin:0 0 .5em}
@@ -26,7 +28,7 @@ a{color:var(--g)}
 .btn{display:inline-block;background:var(--y);color:var(--k);font-weight:800;font-size:18px;padding:16px 30px;border-radius:40px;border:3px solid var(--k);text-decoration:none;cursor:pointer;font-family:inherit;box-shadow:0 6px 0 var(--k);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(2px);box-shadow:0 4px 0 var(--k)}
 .btn:active{transform:translateY(6px);box-shadow:0 0 0 var(--k)}
-.btn[disabled]{opacity:.6;cursor:wait}
+.btn[disabled]{background:#d9dfdd;color:#3b4744;box-shadow:0 0 0 var(--k);transform:translateY(6px);cursor:wait}
 .ik{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
 
 /* HERO */
@@ -87,6 +89,51 @@ section{padding:64px 0}
 .foto3d{border:3px solid var(--k);border-radius:26px;box-shadow:12px 14px 0 var(--k);overflow:hidden;background:var(--l)}
 .foto3d img{display:block;width:100%;height:100%;object-fit:cover}
 
+/* DOM Z KLOCKÓW: przewijasz, dom staje warstwa po warstwie (warstwa = krok do kredytu). Bez bibliotek. */
+.dom{padding:0;background:radial-gradient(900px 600px at 75% 45%,#1f7a6c 0%,var(--gd) 55%,#0a332e 100%);color:#fff;position:relative}
+.dom-scena{padding:70px 0;position:relative}
+.dom-g{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
+.dom h2{font-size:clamp(26px,3.2vw,38px);font-weight:900}
+.dom h2 span{color:var(--y);display:block}
+.dom-lead{margin:0 0 14px;font-weight:500;font-size:16px}
+.dom-kroki{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+.dom-kroki li{position:relative;padding:8px 12px 8px 58px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);transition:opacity .3s,background-color .3s,transform .3s,border-color .3s}
+.dom-kroki li:before{content:attr(data-n);position:absolute;left:12px;top:8px;width:32px;height:32px;border-radius:10px;background:var(--y);color:var(--k);font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--k);box-shadow:3px 4px 0 var(--k)}
+.dom-kroki b{display:block;font-size:16px}
+.dom-kroki span{display:block;font-size:14px;opacity:.85;line-height:1.45}
+.dom-rys{position:relative}
+.dom-rys svg{display:block;width:100%;height:auto;max-height:70vh;overflow:visible}
+.dom-rys text{font-family:M,system-ui,sans-serif;font-weight:800;letter-spacing:0}
+.dom-hint,.dom-pasek{display:none}
+.dom-blask{opacity:.35;transition:opacity .6s}
+.dom.gotowy .dom-blask{opacity:1}
+.dom.gotowy .szyba{fill:#fff47a}
+.dom-ruch .dom{height:400vh}
+.dom-ruch .dom-scena{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;padding:0;overflow:hidden}
+.dom-ruch .dom-scena>.w{width:100%}
+.dom-ruch .dom [data-w]{opacity:0}
+.dom-ruch .dom-kroki li{opacity:.4}
+.dom-ruch .dom-kroki li.on{opacity:1}
+.dom-ruch .dom-kroki li.akt{background:rgba(252,237,47,.16);border-color:var(--y);transform:translateX(6px)}
+.dom-ruch .dom-cta{transition:opacity .4s,visibility .4s,transform .15s,box-shadow .15s}
+.dom-ruch .dom:not(.gotowy) .dom-cta{opacity:0;visibility:hidden}
+.dom-ruch .dom-hint{display:block;position:absolute;left:0;right:0;top:46%;text-align:center;font-weight:800;color:var(--y);letter-spacing:.06em;text-transform:uppercase;font-size:14px;transition:opacity .3s;pointer-events:none}
+.dom-ruch .dom:not(.start) .dom-hint{opacity:0}
+.dom-ruch .dom-pasek{display:block;position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.12)}
+.dom-pasek i{display:block;height:100%;background:var(--y);transform-origin:0 50%;transform:scaleX(0)}
+@media(max-width:860px){
+  .dom-g{grid-template-columns:1fr;gap:14px}
+  .dom-rys{order:-1}
+  .dom-ruch .dom-scena{padding:0 0 74px}
+  .dom-ruch .dom-rys svg{max-height:46svh;margin:0 auto}
+  .dom-ruch .dom-lead{display:none}
+  .dom-ruch .dom h2{font-size:24px;margin-bottom:10px}
+  .dom-ruch .dom-kroki{margin-bottom:12px;min-height:96px}
+  .dom-ruch .dom-kroki li{display:none}
+  .dom-ruch .dom-kroki li.akt{display:block;transform:none}
+}
+@media(max-width:560px){.dom-cta{display:none}}
+
 /* KARTY */
 .lista{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
 .karta{background:#fff;border:3px solid var(--k);border-radius:24px;padding:22px 22px 20px;box-shadow:8px 10px 0 var(--k);transition:transform .2s,box-shadow .2s}
@@ -136,16 +183,16 @@ section{padding:64px 0}
 
 /* PLAN 4D: karty wstają po kolei, światło jedzie po torze, karty pochylają się za kursorem */
 .plan{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:30px;position:relative;perspective:1000px;padding-bottom:30px}
-.tor{position:absolute;left:4%;right:4%;bottom:0;height:14px;border:3px solid var(--k);border-radius:10px;background:repeating-linear-gradient(90deg,var(--y) 0 22px,#fff47a 22px 44px);background-size:88px 100%;animation:tor 1.6s linear infinite;box-shadow:0 6px 0 var(--k)}
+.tor{position:absolute;left:4%;right:4%;bottom:0;height:14px;border:3px solid var(--k);border-radius:10px;background:repeating-linear-gradient(90deg,var(--y) 0 22px,#fff47a 22px 44px);background-size:88px 100%;animation:tor 1.6s linear infinite;box-shadow:0 6px 0 var(--k);container-type:inline-size}
 @keyframes tor{to{background-position:88px 0}}
-.tor i{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:3px solid var(--k);box-shadow:0 0 0 6px rgba(252,237,47,.5),0 0 30px 10px rgba(252,237,47,.8);animation:jedzie 8s ease-in-out infinite}
-@keyframes jedzie{0%{left:0}25%{left:25%}50%{left:50%}75%{left:75%}100%{left:100%}}
+.tor i{position:absolute;left:0;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:3px solid var(--k);box-shadow:0 0 0 6px rgba(252,237,47,.5),0 0 30px 10px rgba(252,237,47,.8);animation:jedzie 8s ease-in-out infinite}
+@keyframes jedzie{0%{transform:translateX(0)}25%{transform:translateX(25cqw)}50%{transform:translateX(50cqw)}75%{transform:translateX(75cqw)}100%{transform:translateX(100cqw)}}
 .krok{position:relative;transform-style:preserve-3d;background:#fff;border:3px solid var(--k);border-radius:24px;padding:58px 16px 20px;text-align:center;box-shadow:8px 12px 0 var(--k);transform:rotateX(14deg);transition:transform .3s,opacity .6s;margin-top:40px}
-.plan.ukryty .krok{opacity:0;transform:rotateX(80deg) translateY(40px)}
+.js .plan.ukryty .krok{opacity:0;transform:rotateX(80deg) translateY(40px)}
 .plan .krok:nth-child(2){transition-delay:0s,.15s}.plan .krok:nth-child(3){transition-delay:0s,.3s}.plan .krok:nth-child(4){transition-delay:0s,.45s}.plan .krok:nth-child(5){transition-delay:0s,.6s}
 .krok .ik{position:absolute;top:-48px;left:50%;width:92px;height:92px;margin-left:-46px;transform:translateZ(60px);animation:lewituj 4s ease-in-out infinite}
 .krok:nth-child(3) .ik{animation-delay:-1s}.krok:nth-child(4) .ik{animation-delay:-2s}.krok:nth-child(5) .ik{animation-delay:-3s}
-@keyframes lewituj{50%{top:-60px}}
+@keyframes lewituj{50%{transform:translateZ(60px) translateY(-12px)}}
 .krok .czas{display:inline-block;background:var(--g);color:var(--y);font-weight:900;font-size:26px;border:3px solid var(--k);border-radius:14px;padding:6px 16px;box-shadow:4px 5px 0 var(--k);transform:translateZ(40px)}
 .krok p{margin:12px 0 0;font-weight:800;font-size:18px;transform:translateZ(20px)}
 .krok small{display:block;color:var(--s);font-weight:500;font-size:14px;line-height:1.45;margin-top:4px}
@@ -237,6 +284,51 @@ footer p{margin:6px 0}
 .zgoda-cookie button{font:inherit;font-weight:700;padding:8px 14px;border-radius:20px;border:2px solid var(--k);margin:8px 8px 0 0;cursor:pointer}
 .zgoda-cookie .tak{background:var(--y)}
 .zgoda-cookie .nie{background:#fff}
+/* PRZEJŚCIA MIĘDZY SEKCJAMI (wzór motionpure.art): linia rysuje się na granicy sekcji, nagłówek wysuwa się spod maski, treść wpływa od dołu po kolei. Tylko z JS i bez ograniczonego ruchu. */
+.rv-linia{position:absolute;left:0;right:0;top:0;height:3px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--g) 25%,var(--y) 60%,transparent);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.3s cubic-bezier(.2,.8,.2,1);z-index:2}
+.rv-sek{position:relative}
+.rv-sek.in>.rv-linia{transform:scaleX(1)}
+rv-l{display:block;overflow:hidden;padding:.14em 0 .16em;margin:-.14em 0 -.16em}
+rv-i{display:block;translate:0 115%;transition:translate 1.1s cubic-bezier(.2,.8,.2,1)}
+.in rv-i,rv-l.in rv-i{translate:none}
+.rv{opacity:0;translate:0 28px;transition:opacity .9s cubic-bezier(.2,.8,.2,1),translate 1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;translate:none}
+/* ŻYWA SYLWETKA (koniec rolki z Okólnika, pełna klatka Kling bez wycinania tła): gdy karta jest w połowie na ekranie, Rafał zapina marynarkę i się uśmiecha (6 s), potem pisze się podpis. Bez JS albo z ograniczonym ruchem: ostatni kadr z podpisem. */
+.sylwetka.ruch{background:#0f5a52}
+.sylwetka.ruch video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.sylwetka .podpis{position:absolute;left:4%;bottom:24%;width:30%;max-width:170px;height:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45));z-index:1}
+.sylwetka.ruch.gra .podpis{clip-path:inset(0 100% 0 0);transition:clip-path 1.6s cubic-bezier(.5,0,.3,1)}
+.sylwetka.ruch.gra.koniec .podpis{clip-path:inset(0 0 0 0)}
+/* RUCH W „DLA KOGO” I „GDZIE I KIEDY”: pieczątka, ptaszki po kolei, kalendarz, pinezka, bilet, puls na mapie, zdjęcie oddala się przy przewijaniu, karty za kursorem. Tylko z JS i bez ograniczonego ruchu (klasa ruch-sek). */
+.gdzie .mapa{position:relative;flex:1;min-height:240px;display:flex}
+.gdzie .mapa iframe{flex:1}
+.ping{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;pointer-events:none;opacity:0}
+.js .dla li{list-style:none;position:relative;padding-left:32px;margin:7px 0}
+.js .dla ul{padding-left:0}
+.js .dla li:before{content:"✓";position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;background:var(--y);border:2px solid var(--k);font-weight:900;font-size:13px;line-height:18px;text-align:center;color:var(--k)}
+.ruch-sek .dla li:before{transform:scale(0) rotate(-90deg);transition:transform .5s cubic-bezier(.34,1.7,.5,1)}
+.ruch-sek .dla li{opacity:0;translate:14px 0;transition:opacity .5s,translate .6s cubic-bezier(.2,.8,.2,1)}
+.ruch-sek .dla.gra li{opacity:1;translate:none}
+.ruch-sek .dla.gra li:before{transform:none}
+.ruch-sek .dla li:nth-child(2),.ruch-sek .dla li:nth-child(2):before{transition-delay:.25s}
+.ruch-sek .dla li:nth-child(3),.ruch-sek .dla li:nth-child(3):before{transition-delay:.5s}
+.ruch-sek .dla li:nth-child(4),.ruch-sek .dla li:nth-child(4):before{transition-delay:.75s}
+.ruch-sek .dla .karta .ik{opacity:0}
+.ruch-sek .dla.gra .karta:first-child .ik{animation:piecz .7s cubic-bezier(.34,1.5,.5,1) .1s both}
+.ruch-sek .dla.gra .karta:last-child .ik{animation:piecz .6s ease-out .5s both,nie .7s ease-in-out 1.3s 2}
+@keyframes piecz{0%{opacity:0;transform:scale(2.2) rotate(-18deg)}60%{opacity:1;transform:scale(.9) rotate(4deg)}100%{opacity:1;transform:none}}
+@keyframes nie{0%,100%{transform:none}20%{transform:translateX(-7px) rotate(-8deg)}40%{transform:translateX(6px) rotate(6deg)}60%{transform:translateX(-4px) rotate(-4deg)}80%{transform:translateX(2px)}}
+.ruch-sek .gdzie .wiersz .ik{opacity:0}
+.ruch-sek .gdzie.gra .wiersz:nth-of-type(1) .ik{animation:kartka .8s cubic-bezier(.34,1.4,.5,1) .2s both;transform-origin:50% 0}
+.ruch-sek .gdzie.gra .wiersz:nth-of-type(2) .ik{animation:pinezka .9s cubic-bezier(.3,0,.3,1) .55s both}
+.ruch-sek .gdzie.gra .wiersz:nth-of-type(3) .ik{animation:bilet .8s cubic-bezier(.34,1.5,.5,1) .9s both}
+@keyframes kartka{0%{opacity:0;transform:perspective(300px) rotateX(-110deg)}100%{opacity:1;transform:none}}
+@keyframes pinezka{0%{opacity:0;transform:translateY(-70px)}45%{opacity:1;transform:translateY(0) scale(1.1,.85)}65%{transform:translateY(-16px)}82%{transform:translateY(0) scale(1.05,.92)}100%{opacity:1;transform:none}}
+@keyframes bilet{0%{opacity:0;transform:translateX(60px) rotate(25deg)}100%{opacity:1;transform:none}}
+.ruch-sek .gdzie.gra .ping{animation:puls 2s ease-out 1.4s infinite}
+@keyframes puls{0%{opacity:1;box-shadow:0 0 0 0 rgba(19,93,84,.85),0 0 0 3px #020102;background:#FCED2F}100%{opacity:0;box-shadow:0 0 0 46px rgba(19,93,84,0),0 0 0 3px #020102;background:#FCED2F}}
+.ruch-sek .gdzie .foto3d img{transform:scale(var(--zoom,1.18));transform-origin:50% 30%;will-change:transform}
+.dla .karta,.gdzie .foto3d{transition:transform .25s ease-out,box-shadow .2s,opacity .9s cubic-bezier(.2,.8,.2,1),translate 1s cubic-bezier(.2,.8,.2,1)}
 </style>
 </head>
 <body>
@@ -266,6 +358,70 @@ footer p{margin:6px 0}
       <p>Najczęściej idziemy do banku, w którym mamy konto, i bierzemy to, co usłyszymy przy biurku. Przy kredycie na 300 rat to najdroższy skrót w życiu.</p>
       <p>Na spotkaniu zobaczysz, na co patrzeć, zanim cokolwiek podpiszesz. Bez sprzedawania produktów i bez podpisywania czegokolwiek na miejscu.</p>
     </div>
+  </div>
+</section>
+
+<section class="dom" aria-labelledby="dom-t">
+  <div class="dom-scena">
+    <div class="w dom-g">
+      <div class="dom-tekst">
+        <div class="kicker">Kolejność ma znaczenie</div>
+        <h2 id="dom-t">Większość zaczyna od dachu. <span>My zaczniemy od fundamentu.</span></h2>
+        <p class="dom-lead">Dach to ogłoszenia, które oglądasz wieczorem w telefonie. Wkład, bank i rata przychodzą później, razem ze zdziwieniem.</p>
+        <ol class="dom-kroki">
+          <li data-n="1"><b>Fundament: wkład własny</b><span>Ile odłożyć na start, razem z kosztami u notariusza.</span></li>
+          <li data-n="2"><b>Ściany: zdolność kredytowa</b><span>Ile pożyczy Ci bank. W każdym banku wychodzi inna kwota.</span></li>
+          <li data-n="3"><b>Okna: rata</b><span>Stała czy zmienna. Ile zapłacisz za rok, a ile za pięć lat.</span></li>
+          <li data-n="4"><b>Dach: cena mieszkania</b><span>Ile ludzie w Elblągu płacą naprawdę. Z aktów notarialnych, nie z ogłoszeń.</span></li>
+          <li data-n="5"><b>Klucze</b><span>Dopiero teraz przeglądasz ogłoszenia. I wiesz, na które Cię stać.</span></li>
+        </ol>
+        <a class="btn dom-cta" href="#zapis" data-cta>Zarezerwuj miejsce</a>
+      </div>
+      <div class="dom-rys">
+        <svg viewBox="0 0 520 400" role="img" aria-label="Dom stawiany warstwami: fundament to wkład własny, ściany to zdolność kredytowa, okna to rata, dach to cena mieszkania, na końcu klucze">
+          <defs><radialGradient id="dsw"><stop offset="0" stop-color="#FCED2F" stop-opacity=".45"/><stop offset="1" stop-color="#FCED2F" stop-opacity="0"/></radialGradient></defs>
+          <ellipse class="dom-blask" cx="190" cy="240" rx="230" ry="190" fill="url(#dsw)"/>
+          <ellipse cx="190" cy="380" rx="190" ry="14" fill="rgba(0,0,0,.3)"/>
+          <g data-w="0" data-h="260">
+            <rect x="34" y="330" width="312" height="42" rx="6" fill="#9aa6a3" stroke="#020102" stroke-width="5"/>
+            <path d="M34 351H346M80 330v21M140 330v21M200 330v21M260 330v21M320 330v21M110 351v21M170 351v21M230 351v21M290 351v21" stroke="#020102" stroke-width="3"/>
+            <rect x="346" y="333" width="172" height="36" rx="16" fill="#020102" stroke="#FCED2F" stroke-width="2"/>
+            <text x="432" y="358" text-anchor="middle" fill="#FCED2F" font-size="18">WKŁAD WŁASNY</text>
+          </g>
+          <g data-w="1" data-h="320">
+            <rect x="56" y="200" width="268" height="132" fill="#fff" stroke="#020102" stroke-width="5"/>
+            <rect x="290" y="203" width="31" height="126" fill="#dfe9e6"/>
+            <path d="M324 306H372" stroke="#FCED2F" stroke-width="3"/>
+            <rect x="372" y="288" width="132" height="36" rx="16" fill="#020102" stroke="#FCED2F" stroke-width="2"/>
+            <text x="438" y="313" text-anchor="middle" fill="#FCED2F" font-size="18">ZDOLNOŚĆ</text>
+          </g>
+          <g data-w="2" data-h="360">
+            <rect class="szyba" x="82" y="222" width="72" height="58" rx="4" fill="#FCED2F" stroke="#020102" stroke-width="5"/>
+            <rect class="szyba" x="226" y="222" width="72" height="58" rx="4" fill="#FCED2F" stroke="#020102" stroke-width="5"/>
+            <path d="M118 222v58M82 251h72M262 222v58M226 251h72" stroke="#020102" stroke-width="4"/>
+            <path d="M300 244H372" stroke="#FCED2F" stroke-width="3"/>
+            <rect x="372" y="226" width="90" height="36" rx="16" fill="#020102" stroke="#FCED2F" stroke-width="2"/>
+            <text x="417" y="251" text-anchor="middle" fill="#FCED2F" font-size="18">RATA</text>
+          </g>
+          <g data-w="3" data-h="420">
+            <rect x="262" y="100" width="34" height="70" fill="#9aa6a3" stroke="#020102" stroke-width="5"/>
+            <polygon points="20,210 190,80 360,210" fill="#135D54" stroke="#020102" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M70 180H310M105 150H275M145 120H235" stroke="#0F4A43" stroke-width="4"/>
+            <path d="M294 156H372" stroke="#FCED2F" stroke-width="3"/>
+            <rect x="372" y="138" width="90" height="36" rx="16" fill="#020102" stroke="#FCED2F" stroke-width="2"/>
+            <text x="417" y="163" text-anchor="middle" fill="#FCED2F" font-size="18">CENA</text>
+          </g>
+          <g data-w="4" data-h="380">
+            <rect x="162" y="262" width="56" height="70" rx="4" fill="#135D54" stroke="#020102" stroke-width="5"/>
+            <circle cx="206" cy="300" r="5" fill="#FCED2F" stroke="#020102" stroke-width="2"/>
+            <image href="img/ikony/key.webp" x="212" y="272" width="76" height="76"/>
+            <image href="img/ikony/sparkles.webp" x="300" y="34" width="62" height="62"/>
+          </g>
+        </svg>
+        <div class="dom-hint">Przewiń i postaw dom od fundamentu ↓</div>
+      </div>
+    </div>
+    <div class="dom-pasek" aria-hidden="true"><i></i></div>
   </div>
 </section>
 
@@ -320,7 +476,7 @@ footer p{margin:6px 0}
         <p>Na co dzień pracuje w naszym biurze przy Szarych Szeregów. Klient przychodzi z pytaniem o kredyt, wychodzi z porównaniem ofert wielu banków.</p></div>
       </div>
       <div class="osoba">
-        <div class="sylwetka"><img src="img/rafal-sylwetka.webp" alt="Rafał Lenart" loading="lazy"></div>
+        <div class="sylwetka ruch"><video muted playsinline preload="none" poster="img/rafal-anim-koniec.webp" data-src="img/rafal-anim.mp4" data-start="img/rafal-anim-start.webp" aria-label="Rafał Lenart"></video><img class="podpis" src="img/podpis.png" alt="" aria-hidden="true" width="396" height="153"></div>
         <div class="opis"><h3>Rafał Lenart</h3><small>Założyciel biura RM Nieruchomości · agent nieruchomości i inwestor</small>
         <p>8 lat doświadczenia w sprzedaży, ponad 200 transakcji. Sprzedaje mieszkania w Elblągu i okolicach, a o cenach mówi na podstawie aktów notarialnych.</p></div>
       </div>
@@ -369,8 +525,8 @@ footer p{margin:6px 0}
       <div class="wiersz"><img class="ik" src="img/ikony/spiral_calendar.webp" alt=""><p><b>Środa, 20 stycznia 2027</b><br>od 17:00 do 19:00, wejście od 16:45</p></div>
       <div class="wiersz"><img class="ik" src="img/ikony/round_pushpin.webp" alt=""><p><b>Club Weranda</b><br>ul. Wieżowa 21, Elbląg · <a href="https://www.google.com/maps/search/?api=1&amp;query=Club+Weranda+Wie%C5%BCowa+21+Elbl%C4%85g" target="_blank" rel="noopener">prowadź w Mapach Google</a></p></div>
       <div class="wiersz"><img class="ik" src="img/ikony/admission_tickets.webp" alt=""><p>Zapis jest obowiązkowy, bo sala mieści 35 osób.</p></div>
-      <iframe title="Mapa: Club Weranda, Wieżowa 21, Elbląg" loading="lazy" referrerpolicy="no-referrer"
-        src="https://www.openstreetmap.org/export/embed.html?bbox=19.3884%2C54.1563%2C19.4044%2C54.1633&amp;layer=mapnik&amp;marker=54.1598%2C19.3964"></iframe>
+      <div class="mapa"><iframe title="Mapa: Club Weranda, Wieżowa 21, Elbląg" loading="lazy" referrerpolicy="no-referrer"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=19.3884%2C54.1563%2C19.4044%2C54.1633&amp;layer=mapnik&amp;marker=54.1598%2C19.3964"></iframe><span class="ping" aria-hidden="true"></span></div>
     </div>
   </div>
 </section>
@@ -476,6 +632,60 @@ footer p{margin:6px 0}
 <a class="btn mob" href="#zapis" id="mob" data-cta>Zarezerwuj miejsce</a>
 <div class="zgoda-cookie" id="cookie">Używamy plików cookie Meta, żeby mierzyć, czy nasze reklamy działają. Możesz się nie zgodzić, strona zadziała tak samo.<br><button class="tak" id="ck-tak">Zgadzam się</button><button class="nie" id="ck-nie">Tylko niezbędne</button></div>
 
+<script>
+/* Dom z klocków: postęp przewijania sekcji składa warstwy (bez bibliotek). Bez JS albo z ograniczonym ruchem dom stoi od razu. */
+(function(){var s=document.querySelector('.dom');if(!s||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+document.documentElement.classList.add('dom-ruch');
+var L=s.querySelectorAll('[data-w]'),K=s.querySelectorAll('.dom-kroki li'),bar=s.querySelector('.dom-pasek i'),t=false,ev=false;
+function ob(x){var c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)}
+function upd(){t=false;var r=s.getBoundingClientRect(),h=r.height-innerHeight,p=h>0?Math.min(1,Math.max(0,-r.top/h)):1,akt=-1;
+L.forEach(function(g){var i=+g.dataset.w,e=Math.min(1,Math.max(0,(p-.04-i*.17)/.15));g.style.transform='translateY('+(-(1-ob(e))*g.dataset.h).toFixed(1)+'px)';g.style.opacity=Math.min(1,e*2.5);if(e>.5)akt=i});
+K.forEach(function(li,i){li.classList.toggle('on',i<=akt);li.classList.toggle('akt',i===akt)});
+if(akt===4&&!ev&&window.fbq){ev=true;fbq('trackCustom','DomZbudowany')}
+bar.style.transform='scaleX('+p.toFixed(3)+')';s.classList.toggle('gotowy',p>.88);s.classList.toggle('start',akt<0)}
+addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(upd)}},{passive:true});addEventListener('resize',upd);upd()})();
+</script>
+<script>
+/* Ruch w „Dla kogo” i „Gdzie i kiedy” (bez bibliotek). */
+(function(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var D=document;D.documentElement.classList.add('ruch-sek');
+var dla=D.querySelector('.dla'),gd=D.querySelector('.gdzie'),sg=gd&&gd.closest('section'),fot=gd&&gd.querySelector('.foto3d img');
+new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting){(e.target===sg?gd:e.target).classList.add('gra');o.unobserve(e.target)}})},{threshold:.3}).observe(dla);
+if(sg)new IntersectionObserver(function(es,o){if(es[0].isIntersecting){gd.classList.add('gra');o.disconnect()}},{threshold:.3}).observe(sg);
+/* zdjęcie Werandy oddala się, gdy sekcja przejeżdża przez ekran */
+var t=false;function zoom(){t=false;if(!fot)return;var r=fot.parentNode.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight-r.top)/(innerHeight+r.height)));fot.style.setProperty('--zoom',(1.18-.18*p).toFixed(3))}
+addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(zoom)}},{passive:true});zoom();
+/* karty za kursorem (jak motionpure), tylko mysz */
+if(matchMedia('(pointer:fine)').matches)D.querySelectorAll('.dla .karta,.gdzie .foto3d').forEach(function(c){
+c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(900px) rotateY('+(x*8).toFixed(2)+'deg) rotateX('+(-y*8).toFixed(2)+'deg) translateY(-4px)'});
+c.addEventListener('mouseleave',function(){c.style.transform=''})})})();
+</script>
+<script>
+/* Przejścia między sekcjami (wzór motionpure.art, bez bibliotek). */
+(function(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var D=document,ob=[];
+D.querySelectorAll('body>section').forEach(function(sec,n){if(n===0&&sec.classList.contains('dom'))return;sec.classList.add('rv-sek');var l=D.createElement('i');l.className='rv-linia';l.setAttribute('aria-hidden','true');sec.insertBefore(l,sec.firstChild);ob.push(sec)});
+D.querySelectorAll('body>section h2:not([data-tytul])').forEach(function(h){var l=D.createElement('rv-l'),i=D.createElement('rv-i');while(h.firstChild)i.appendChild(h.firstChild);l.appendChild(i);h.appendChild(l);ob.push(l)});
+var grupy=['.maslo .foto3d','.maslo .w>div:last-child>p','.lista .karta','.biuro .w>div>p','.biuro .kroki li','.biuro .scena','.osoba','.dla .karta','.gdzie .foto3d','.gdzie .wiersz','.gdzie .mapa','body>section details','.final .versus','.final .zost','.final .btn'];
+grupy.forEach(function(q){D.querySelectorAll(q).forEach(function(el,i){el.classList.add('rv');el.style.transitionDelay=Math.min(i,5)*.08+'s';ob.push(el)})});
+function licz(el){var to=+el.dataset.do,t0=performance.now();(function tik(){var k=Math.max(0,Math.min(1,(performance.now()-t0)/1100));el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tik)})()}
+D.querySelectorAll('.final .versus .l').forEach(function(el){el.dataset.do=el.textContent.trim();el.textContent='0'});
+function pokaz(el){if(el.classList.contains('in'))return;el.classList.add('in');io.unobserve(el);
+if(el.classList.contains('rv'))setTimeout(function(){el.classList.remove('rv','in');el.style.transitionDelay=''},1500);
+if(el.matches('.versus'))el.querySelectorAll('.l').forEach(licz)}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting||e.boundingClientRect.top<0)pokaz(e.target)})},{rootMargin:'0px 0px -12% 0px'});
+ob.forEach(function(el){io.observe(el)});
+var resz=ob.slice();addEventListener('scroll',function(){if(!resz.length)return;resz=resz.filter(function(el){if(el.classList.contains('in')||!el.isConnected)return false;if(el.getBoundingClientRect().top<innerHeight*.88){pokaz(el);return false}return true})},{passive:true})})();
+</script>
+<script>
+/* Żywa sylwetka: wyciszony film 6 s gra raz, gdy karta jest w połowie na ekranie; na 4,2 s pisze się podpis, film zostaje na ostatnim kadrze. */
+(function(){var box=document.querySelector('.sylwetka.ruch'),v=box&&box.querySelector('video');if(!v||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var konP=v.getAttribute('poster');v.poster=v.dataset.start;box.classList.add('gra');
+function podpis(){box.classList.add('koniec')}
+v.addEventListener('timeupdate',function(){if(v.currentTime>4.2)podpis()});v.addEventListener('ended',podpis);
+new IntersectionObserver(function(es,o){if(es[0].isIntersecting){v.src=v.dataset.src;v.load();o.disconnect()}},{rootMargin:'600px 0px'}).observe(box);
+new IntersectionObserver(function(es,o){if(es[0].intersectionRatio>=.5){o.disconnect();if(!v.src){v.src=v.dataset.src}var p=v.play();if(p&&p.catch)p.catch(function(){v.poster=konP;podpis()})}},{threshold:.5}).observe(box)})();
+</script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="app.js"></script>
