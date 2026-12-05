@@ -683,8 +683,9 @@ var resz=ob.slice();addEventListener('scroll',function(){if(!resz.length)return;
 var konP=v.getAttribute('poster');v.poster=v.dataset.start;box.classList.add('gra');
 function podpis(){box.classList.add('koniec')}
 v.addEventListener('timeupdate',function(){if(v.currentTime>4.2)podpis()});v.addEventListener('ended',podpis);
-new IntersectionObserver(function(es,o){if(es[0].isIntersecting){v.src=v.dataset.src;v.load();o.disconnect()}},{rootMargin:'600px 0px'}).observe(box);
-new IntersectionObserver(function(es,o){if(es[0].intersectionRatio>=.5){o.disconnect();if(!v.src){v.src=v.dataset.src}var p=v.play();if(p&&p.catch)p.catch(function(){v.poster=konP;podpis()})}},{threshold:.5}).observe(box)})();
+new IntersectionObserver(function(es,o){if(es[0].isIntersecting){if(!v.getAttribute('src'))v.src=v.dataset.src;o.disconnect()}},{rootMargin:'600px 0px'}).observe(box);
+function graj(proba){var p=v.play();if(p&&p.catch)p.catch(function(e){if(proba<3&&e&&e.name==='AbortError')v.addEventListener('canplay',function(){graj(proba+1)},{once:true});else{v.poster=konP;podpis()}})}
+new IntersectionObserver(function(es,o){if(es[0].intersectionRatio>=.5){o.disconnect();if(!v.getAttribute('src'))v.src=v.dataset.src;graj(0)}},{threshold:.5}).observe(box)})();
 </script>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
