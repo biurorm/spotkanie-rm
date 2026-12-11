@@ -180,6 +180,13 @@ section{padding:64px 0}
 .osoba h3{font-size:24px;margin-bottom:2px}
 .osoba small{display:block;color:var(--g);font-weight:700;margin-bottom:10px;font-size:15px}
 .osoba p{margin:0;color:var(--s)}
+.osoby{align-items:start}
+.osoba details.wiecej{border:0;padding:0;margin-top:12px}
+.osoba details.wiecej summary{font-size:15px;color:var(--g);padding-right:0;display:inline-block}
+.osoba details.wiecej summary:after{content:" ▾";position:static;font-size:15px}
+.osoba details.wiecej[open] summary:after{content:" ▴"}
+.osoba details.wiecej p{margin:10px 0 0}
+.osoba details.wiecej ul{margin:10px 0 0;padding-left:20px;color:var(--s)}
 
 /* PLAN 4D: karty wstają po kolei, światło jedzie po torze, karty pochylają się za kursorem */
 .plan{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:30px;position:relative;perspective:1000px;padding-bottom:30px}
@@ -489,12 +496,21 @@ rv-i{display:block;translate:0 115%;transition:translate 1.1s cubic-bezier(.2,.8
       <div class="osoba">
         <div class="sylwetka foto"><img class="zdj" src="img/natalia.webp" alt="Natalia Wesołowska" width="720" height="820" loading="lazy"><img class="podpis" src="img/podpis-natalia.png" alt="" aria-hidden="true" width="560" height="80"></div>
         <div class="opis"><h3>Natalia Wesołowska</h3><small>Ekspert Finansowy Biura RM Nieruchomości</small>
-        <p>Na co dzień pracuje w naszym biurze przy Szarych Szeregów. Klient przychodzi z pytaniem o kredyt, wychodzi z porównaniem ofert wielu banków.</p></div>
+        <p>Na co dzień pracuje w naszym biurze przy Szarych Szeregów. Klient przychodzi z pytaniem o kredyt, wychodzi z porównaniem ofert wielu banków.</p>
+        <details class="wiecej"><summary>Zobacz więcej</summary>
+        <p>Ponad 20 lat w bankowości i finansach, od 2012 roku w pośrednictwie kredytowym. Zna kredyt od strony banku i od strony klienta.</p>
+        <p>Szacuje zdolność kredytową, porównuje oferty wielu banków i przedstawia Ci te, które pasują do Twojej sytuacji. Ty decydujesz. Potem kompletuje dokumenty, przygotowuje wniosek i jest z Tobą aż do wypłaty kredytu. Pomaga też, gdy bank odmówił.</p>
+        <ul><li>kredyt hipoteczny na mieszkanie, dom, działkę i budowę</li><li>szacowanie zdolności, zanim zaczniesz szukać</li><li>dokumenty i wniosek kredytowy</li><li>refinansowanie</li></ul>
+        </details></div>
       </div>
       <div class="osoba">
         <div class="sylwetka ruch"><video muted playsinline preload="none" poster="img/rafal-anim-koniec.webp" data-src="img/rafal-anim-petla.mp4" loop data-start="img/rafal-anim-start.webp" aria-label="Rafał Lenart"></video><img class="podpis" src="img/podpis.png" alt="" aria-hidden="true" width="396" height="153"></div>
         <div class="opis"><h3>Rafał Lenart</h3><small>Założyciel biura RM Nieruchomości · agent nieruchomości i inwestor</small>
-        <p>8 lat doświadczenia w sprzedaży, ponad 200 transakcji. Sprzedaje mieszkania w Elblągu i okolicach, a o cenach mówi na podstawie aktów notarialnych.</p></div>
+        <p>8 lat doświadczenia w sprzedaży, ponad 200 transakcji. Sprzedaje mieszkania w Elblągu i okolicach, a o cenach mówi na podstawie aktów notarialnych.</p>
+        <details class="wiecej"><summary>Zobacz więcej</summary>
+        <p>Sprzedawał na rynku polskim i brytyjskim, ma za sobą ponad 70 projektów inwestycyjnych. Dlatego patrzy na mieszkanie jak inwestor: co podnosi jego wartość i ile realnie zapłaci kupujący.</p>
+        <p>Biuro pracuje wyłącznie na umowach na wyłączność, bo tylko wtedy bierze pełną odpowiedzialność za wynik. Nie walczymy ceną. Walczymy wartością i wynikiem.</p>
+        </details></div>
       </div>
     </div>
   </div>
