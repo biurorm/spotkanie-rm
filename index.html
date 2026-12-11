@@ -295,6 +295,8 @@ rv-i{display:block;translate:0 115%;transition:translate 1.1s cubic-bezier(.2,.8
 .rv.in{opacity:1;translate:none}
 /* ŻYWA SYLWETKA (koniec rolki z Okólnika, pełna klatka Kling bez wycinania tła): gdy karta jest w połowie na ekranie, Rafał zapina marynarkę i się uśmiecha (6 s), potem pisze się podpis. Bez JS albo z ograniczonym ruchem: ostatni kadr z podpisem. */
 .sylwetka.ruch{background:#0f5a52}
+.sylwetka.foto{background:#356b62}
+.sylwetka.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;filter:none}
 .sylwetka.ruch video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
 .sylwetka .podpis{position:absolute;left:4%;bottom:24%;width:30%;max-width:170px;height:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45));z-index:1}
 .sylwetka.ruch.gra .podpis{clip-path:inset(0 100% 0 0);transition:clip-path 1.6s cubic-bezier(.5,0,.3,1)}
@@ -471,7 +473,7 @@ rv-i{display:block;translate:0 115%;transition:translate 1.1s cubic-bezier(.2,.8
     <h2>Kto będzie mówił</h2>
     <div class="osoby">
       <div class="osoba">
-        <div class="sylwetka"><div class="ini" aria-hidden="true">NW</div></div>
+        <div class="sylwetka foto"><img src="img/natalia.webp" alt="Natalia Wesołowska" width="720" height="820" loading="lazy"></div>
         <div class="opis"><h3>Natalia Wesołowska</h3><small>Ekspert Finansowy Biura RM Nieruchomości</small>
         <p>Na co dzień pracuje w naszym biurze przy Szarych Szeregów. Klient przychodzi z pytaniem o kredyt, wychodzi z porównaniem ofert wielu banków.</p></div>
       </div>
