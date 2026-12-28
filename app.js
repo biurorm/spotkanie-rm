@@ -13,25 +13,25 @@ function slowoMiejsc(n) {
   return (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? 'miejsca' : 'miejsc';
 }
 
-let stan = { miejsca: 35, wolne: 35, otwarte: true, rezerwa: 0 };
+let stan = { miejsca: 40, wolne: 40, otwarte: true, rezerwa: 0 };
 
 function osob(n) { const d = n % 10, s = n % 100; return n === 1 ? 'osoba' : (d >= 2 && d <= 4 && (s < 12 || s > 14) ? 'osoby' : 'osób'); }
 
-// sala: 5 rzędów po 7 foteli (2 | 3 | 2), zajęte od przodu i od środka
-const RZEDY = 5, LITERY = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-const KOLEJ = [3, 2, 4, 1, 5, 0, 6];
+// sala: 5 rzędów po 8 foteli (2 | 4 | 2), zajęte od przodu i od środka
+const RZEDY = 5, LITERY = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+const KOLEJ = [3, 4, 2, 5, 1, 6, 0, 7];
 function rysujSale(zajete, ty) {
   $$('[data-fotele]').forEach((box) => {
     const stan = {};
     let n = 0;
-    for (let r = 0; r < RZEDY; r++) for (const k of KOLEJ) { stan[r * 7 + k] = n < zajete - ty ? 'x' : (n < zajete ? 'ty' : ''); n++; }
-    let h = '<div class="litery">' + LITERY.map((l, i) => (i === 2 || i === 5 ? '<span></span>' : '') + `<span>${l}</span>`).join('') + '</div>';
+    for (let r = 0; r < RZEDY; r++) for (const k of KOLEJ) { stan[r * 8 + k] = n < zajete - ty ? 'x' : (n < zajete ? 'ty' : ''); n++; }
+    let h = '<div class="litery">' + LITERY.map((l, i) => (i === 2 || i === 6 ? '<span></span>' : '') + `<span>${l}</span>`).join('') + '</div>';
     for (let r = 0; r < RZEDY; r++) {
       h += '<div class="rzad">';
-      for (let k = 0; k < 7; k++) {
-        if (k === 2 || k === 5) h += '<span></span>';
-        const st = stan[r * 7 + k];
-        h += `<div class="fotel ${st}" style="--d:${(r * 7 + k) * 0.025}s" title="Rząd ${r + 1}, fotel ${LITERY[k]}: ${st ? 'zajęty' : 'wolny'}"><div class="sz"></div><div class="op">${st === 'x' ? '✕' : (st === 'ty' ? 'TY' : '')}</div></div>`;
+      for (let k = 0; k < 8; k++) {
+        if (k === 2 || k === 6) h += '<span></span>';
+        const st = stan[r * 8 + k];
+        h += `<div class="fotel ${st}" style="--d:${(r * 8 + k) * 0.025}s" title="Rząd ${r + 1}, fotel ${LITERY[k]}: ${st ? 'zajęty' : 'wolny'}"><div class="sz"></div><div class="op">${st === 'x' ? '✕' : (st === 'ty' ? 'TY' : '')}</div></div>`;
       }
       h += '</div>';
     }
