@@ -6,5 +6,5 @@ window.RM_CONFIG = {
   spotkanie: 'kredyt-2027-01',        // kod wydarzenia z tabeli spotkania
   start: '2027-01-20T17:00:00+01:00',  // do kalendarza; zmień razem z datą w index.html i w bazie
   koniec: '2027-01-20T19:00:00+01:00',
-  metaPixel: ''                         // ID piksela Meta; pusty = piksel wyłączony
+  metaPixel: '1686041022234729'                         // ID piksela Meta; pusty = piksel wyłączony
 };
