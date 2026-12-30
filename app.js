@@ -192,14 +192,19 @@ function pixel() {
   window.fbq('init', C.metaPixel); window.fbq('track', 'PageView');
 }
 if (C.metaPixel) {
+  const pasek = (widoczny) => { $('#cookie').style.display = widoczny ? 'block' : 'none'; mobNadCookie(); };
   const z = localStorage.getItem('rm_cookie');
   if (z === 'tak') pixel();
-  else if (!z) {
-    $('#cookie').style.display = 'block';
-    mobNadCookie();
-    $('#ck-tak').onclick = () => { localStorage.setItem('rm_cookie', 'tak'); $('#cookie').style.display = 'none'; mobNadCookie(); pixel(); };
-    $('#ck-nie').onclick = () => { localStorage.setItem('rm_cookie', 'nie'); $('#cookie').style.display = 'none'; mobNadCookie(); };
-  }
+  else if (!z) pasek(true);
+  $('#ck-tak').onclick = () => { localStorage.setItem('rm_cookie', 'tak'); pasek(false); if (window.fbq) window.fbq('consent', 'grant'); pixel(); };
+  $('#ck-nie').onclick = () => {
+    localStorage.setItem('rm_cookie', 'nie'); pasek(false);
+    if (!window.fbq) return;
+    window.fbq('consent', 'revoke');
+    ['_fbp', '_fbc'].forEach((n) => ['', '; domain=.rmnieruchomosci.pl'].forEach((d) => { document.cookie = n + '=; Max-Age=0; path=/' + d; }));
+  };
+  // link w stopce: zmiana zdania w każdej chwili
+  $('#ck-zmien').onclick = () => { pasek(true); $('#ck-tak').focus(); };
 }
 
 console.log('Spotkania RM', WERSJA, PROBA ? '(tryb próbny)' : '');
