@@ -1,5 +1,5 @@
 // Strona zapisów: licznik miejsc, zapis przez funkcję w bazie, kalendarz, piksel Meta po zgodzie.
-const WERSJA = 'v3';
+const WERSJA = 'v6';
 const OTWARTO = Date.now();
 const C = window.RM_CONFIG || {};
 const sb = (C.supabaseUrl && window.supabase) ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : null;
@@ -13,6 +13,7 @@ function slowoMiejsc(n) {
   return (d >= 2 && d <= 4 && (s < 12 || s > 14)) ? 'miejsca' : 'miejsc';
 }
 
+const LICZNIK_OD = 10; // od tylu zajętych miejsc pokazujemy licznik wolnych
 let stan = { miejsca: 40, wolne: 40, otwarte: true, rezerwa: 0 };
 
 function osob(n) { const d = n % 10, s = n % 100; return n === 1 ? 'osoba' : (d >= 2 && d <= 4 && (s < 12 || s > 14) ? 'osoby' : 'osób'); }
@@ -31,7 +32,7 @@ function rysujSale(zajete, ty) {
       for (let k = 0; k < 8; k++) {
         if (k === 2 || k === 6) h += '<span></span>';
         const st = stan[r * 8 + k];
-        h += `<div class="fotel ${st}" style="--d:${(r * 8 + k) * 0.025}s" title="Rząd ${r + 1}, fotel ${LITERY[k]}: ${st ? 'zajęty' : 'wolny'}"><div class="sz"></div><div class="op">${st === 'x' ? '✕' : (st === 'ty' ? 'TY' : '')}</div></div>`;
+        h += `<div class="fotel ${st}" style="--d:${(r * 8 + k) * 0.025}s" title="Rząd ${r + 1}, fotel ${LITERY[k]}"><div class="sz"></div><div class="op">${st === 'x' ? '✕' : (st === 'ty' ? 'TY' : '')}</div></div>`;
       }
       h += '</div>';
     }
@@ -44,6 +45,8 @@ function pokazLicznik() {
   const rez = Math.max(0, Number(stan.rezerwa) || 0);
   const w = Math.max(0, wolne);
   const pelna = otwarte && w <= 0;
+  // do 10 zapisów strona podaje wielkość sali, bez liczby wolnych i bez rozróżniania foteli
+  const cicho = otwarte && !pelna && miejsca - w < LICZNIK_OD;
   let f, st;
   if (!otwarte) { f = 'Zapisy są zamknięte.'; st = 'Zapisy zamknięte'; }
   else if (pelna) {
@@ -54,17 +57,20 @@ function pokazLicznik() {
     f = `Na sali ${sl === 'miejsca' ? 'zostały' : 'zostało'} ${w} ${w === 1 ? 'wolne miejsce' : (sl === 'miejsca' ? 'wolne miejsca' : 'wolnych miejsc')}.`;
     st = w <= 10 ? 'Ostatnie miejsca' : 'Zapis trwa minutę';
   }
+  if (cicho) f = `Sala mieści ${miejsca} osób. Wstęp wolny.`;
   // przy komplecie duża liczba pokazuje listę rezerwową
-  $$('[data-wolne]').forEach((el) => { el.textContent = pelna ? rez : w; });
-  $$('[data-etykieta]').forEach((el) => { el.textContent = pelna ? 'na liście rezerwowej' : 'wolnych miejsc'; });
-  $$('[data-z]').forEach((el) => { el.textContent = pelna ? `wszystkie ${miejsca} foteli zajęte` : `z ${miejsca} na sali`; });
+  $$('[data-wolne]').forEach((el) => { el.textContent = pelna ? rez : (cicho ? miejsca : w); });
+  $$('[data-etykieta]').forEach((el) => { el.textContent = pelna ? 'na liście rezerwowej' : (cicho ? 'miejsc na sali' : (w === 1 ? 'wolne miejsce' : (slowoMiejsc(w) === 'miejsca' ? 'wolne miejsca' : 'wolnych miejsc'))); });
+  $$('[data-z]').forEach((el) => { el.textContent = pelna ? `wszystkie ${miejsca} foteli zajęte` : (cicho ? 'wstęp wolny' : `z ${miejsca} na sali`); });
   $$('[data-stan]').forEach((el) => { el.textContent = st; });
   $$('[data-final]').forEach((el) => { el.textContent = f; });
   $$('[data-sala]').forEach((el) => el.classList.toggle('pelna', pelna));
   $$('[data-cta]').forEach((el) => { if (!el.dataset.pierwotny) el.dataset.pierwotny = el.textContent; el.textContent = pelna ? 'Zapisz się na listę rezerwową' : el.dataset.pierwotny; });
   $$('[data-tytul]').forEach((el) => { el.textContent = pelna ? 'Lista rezerwowa' : 'Zarezerwuj miejsce'; });
   const zajete = Math.min(miejsca, miejsca - w);
-  rysujSale(zajete, Math.min(zajete, Number(sessionStorage.getItem('rm_ty') || 0)));
+  const ty = Math.min(zajete, Number(sessionStorage.getItem('rm_ty') || 0));
+  $$('[data-legenda]').forEach((el) => { el.hidden = cicho; });
+  rysujSale(cicho ? ty : zajete, ty);
   $('#wyslij').textContent = (otwarte && w <= 0) ? 'Zapisuję się na listę rezerwową' : 'Rezerwuję miejsce';
   if (!otwarte) { $('#form').style.display = 'none'; }
 }
@@ -136,7 +142,7 @@ $('#form').addEventListener('submit', async (e) => {
   const btn = $('#wyslij'); btn.disabled = true; btn.textContent = 'Zapisuję…';
   const dane = {
     p_kod: C.spotkanie, p_imie: imie, p_telefon: tel, p_email: email, p_osoby: Number(wartosc('osoby') || 1),
-    p_sytuacja: wartosc('sytuacja'), p_kiedy: wartosc('kiedy'), p_mieszkanie: wartosc('mieszkanie'),
+    p_sytuacja: wartosc('sytuacja'), p_kiedy: '', p_mieszkanie: '', p_pytanie: $('#pytanie').value.trim(),
     p_zgoda_biuro: $('#zg2').checked, p_zgoda_ekspert: $('#zg3').checked, p_zrodlo: zrodlo(),
   };
   try {
@@ -171,9 +177,12 @@ if (matchMedia('(hover:hover)').matches) $$('.krok').forEach((k) => {
   k.addEventListener('mouseleave', () => { k.style.transform = ''; });
 });
 
-// przycisk na dole ekranu w telefonie chowa się przy formularzu
-const mob = $('#mob');
-new IntersectionObserver((w) => { mob.style.display = w[0].isIntersecting ? 'none' : ''; }).observe($('#zapis'));
+// przycisk na dole ekranu w telefonie chowa się przy formularzu i gdy widać przycisk w nagłówku; stoi nad paskiem cookies
+const mob = $('#mob'), widac = new Set();
+const mobIO = new IntersectionObserver((w) => { w.forEach((x) => (x.isIntersecting ? widac.add(x.target) : widac.delete(x.target))); mob.style.display = widac.size ? 'none' : ''; });
+[$('#zapis'), $('.hero .btn')].forEach((el) => mobIO.observe(el));
+function mobNadCookie() { const h = $('#cookie').offsetHeight; mob.style.bottom = h ? h + 26 + 'px' : ''; }
+addEventListener('resize', mobNadCookie);
 
 // piksel Meta tylko po zgodzie
 function pixel() {
@@ -187,8 +196,9 @@ if (C.metaPixel) {
   if (z === 'tak') pixel();
   else if (!z) {
     $('#cookie').style.display = 'block';
-    $('#ck-tak').onclick = () => { localStorage.setItem('rm_cookie', 'tak'); $('#cookie').style.display = 'none'; pixel(); };
-    $('#ck-nie').onclick = () => { localStorage.setItem('rm_cookie', 'nie'); $('#cookie').style.display = 'none'; };
+    mobNadCookie();
+    $('#ck-tak').onclick = () => { localStorage.setItem('rm_cookie', 'tak'); $('#cookie').style.display = 'none'; mobNadCookie(); pixel(); };
+    $('#ck-nie').onclick = () => { localStorage.setItem('rm_cookie', 'nie'); $('#cookie').style.display = 'none'; mobNadCookie(); };
   }
 }
 

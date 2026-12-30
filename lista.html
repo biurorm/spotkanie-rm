@@ -39,7 +39,7 @@ th{font-size:13px;color:#5b6b67}
       <button class="j" id="sms">Kopiuj numery do SMS</button>
       <button class="j" id="wyl">Wyloguj</button>
     </div>
-    <div class="box" style="overflow-x:auto"><table><thead><tr><th>#</th><th>Imię</th><th>Telefon</th><th>Osób</th><th>Co planuje</th><th class="ukr">Kiedy</th><th class="ukr">Mieszkanie</th><th class="ukr">Zgody</th><th class="ukr">Źródło</th><th>Status</th><th>Był?</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="box" style="overflow-x:auto"><table><thead><tr><th>#</th><th>Imię</th><th>Telefon</th><th>Osób</th><th>Co planuje</th><th class="ukr">Kiedy</th><th class="ukr">Mieszkanie</th><th>Pytanie</th><th class="ukr">Zgody</th><th class="ukr">Źródło</th><th>Status</th><th>Był?</th></tr></thead><tbody id="tb"></tbody></table></div>
   </div>
 </div>
 <script src="config.js"></script>
@@ -48,7 +48,7 @@ th{font-size:13px;color:#5b6b67}
 const C = window.RM_CONFIG, sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
 const $ = (s) => document.querySelector(s);
 let wiersze = [];
-$('#wer').textContent = 'v1';
+$('#wer').textContent = 'v2';
 const esc = (t) => String(t ?? '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 
 async function start() {
@@ -62,7 +62,7 @@ async function start() {
 }
 async function laduj() {
   const { data, error } = await sb.from('spotkania_zapisy').select('*').eq('spotkanie', $('#sp').value).order('utworzono');
-  if (error) { $('#tb').innerHTML = `<tr><td colspan="11">Brak dostępu: ${esc(error.message)}</td></tr>`; return; }
+  if (error) { $('#tb').innerHTML = `<tr><td colspan="12">Brak dostępu: ${esc(error.message)}</td></tr>`; return; }
   wiersze = data;
   const zap = data.filter((r) => r.status === 'zapisany');
   const os = zap.reduce((a, r) => a + r.osoby, 0);
@@ -71,10 +71,10 @@ async function laduj() {
     `<div><b>${data.filter((r) => r.obecny).length}</b>obecnych</div>`;
   $('#tb').innerHTML = data.map((r, i) => `<tr>
     <td>${i + 1}</td><td>${esc(r.imie)}<br><small>${esc(r.email)}</small></td><td><a href="tel:${esc(r.telefon)}">${esc(r.telefon)}</a></td><td>${r.osoby}</td>
-    <td>${esc(r.sytuacja)}</td><td class="ukr">${esc(r.kiedy)}</td><td class="ukr">${esc(r.mieszkanie)}</td>
+    <td>${esc(r.sytuacja)}</td><td class="ukr">${esc(r.kiedy)}</td><td class="ukr">${esc(r.mieszkanie)}</td><td>${esc(r.pytanie)}</td>
     <td class="ukr">${r.zgoda_biuro ? 'biuro ' : ''}${r.zgoda_ekspert ? 'ekspert' : ''}</td><td class="ukr"><small>${esc(r.zrodlo)}</small></td>
     <td><select data-id="${r.id}" data-p="status">${['zapisany', 'rezerwa', 'rezygnacja'].map((s) => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
-    <td><input type="checkbox" data-id="${r.id}" data-p="obecny" ${r.obecny ? 'checked' : ''}></td></tr>`).join('') || '<tr><td colspan="11">Jeszcze nikt się nie zapisał.</td></tr>';
+    <td><input type="checkbox" data-id="${r.id}" data-p="obecny" ${r.obecny ? 'checked' : ''}></td></tr>`).join('') || '<tr><td colspan="12">Jeszcze nikt się nie zapisał.</td></tr>';
 }
 $('#tb').addEventListener('change', async (e) => {
   const el = e.target, id = el.dataset.id, p = el.dataset.p; if (!id) return;
@@ -88,8 +88,8 @@ $('#zal').onclick = async () => {
 $('#wyl').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 $('#sp').onchange = laduj;
 $('#csv').onclick = () => {
-  const k = ['imie', 'telefon', 'email', 'osoby', 'sytuacja', 'kiedy', 'mieszkanie', 'zgoda_biuro', 'zgoda_ekspert', 'status', 'obecny', 'zrodlo', 'utworzono'];
-  const csv = '﻿' + [k.join(';')].concat(wiersze.map((r) => k.map((x) => String(r[x] ?? '').replace(/;/g, ',')).join(';'))).join('\n');
+  const k = ['imie', 'telefon', 'email', 'osoby', 'sytuacja', 'kiedy', 'mieszkanie', 'pytanie', 'zgoda_biuro', 'zgoda_ekspert', 'status', 'obecny', 'zrodlo', 'utworzono'];
+  const csv = '﻿' + [k.join(';')].concat(wiersze.map((r) => k.map((x) => String(r[x] ?? '').replace(/;/g, ',').replace(/\s+/g, ' ')).join(';'))).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = $('#sp').value + '.csv'; a.click();
 };
 $('#sms').onclick = async () => {
